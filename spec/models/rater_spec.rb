@@ -284,17 +284,17 @@ RSpec.describe Rater, type: :model do
       end
     end
 
-    describe "to_trueskill" do
-      it "returns an trueskill rating with the correct mean" do
+    describe "to_openskill" do
+      it "returns an openskill rating with the correct mu" do
         game = FactoryBot.create(:game)
         rating = FactoryBot.build :rating, trueskill_mean: Rater::TrueSkillRater::DefaultMean
-        game.rater.to_trueskill(rating).mean.should == Rater::TrueSkillRater::DefaultMean
+        game.rater.to_openskill(rating).mu.should == Rater::TrueSkillRater::DefaultMean
       end
 
-      it "returns an trueskill rating with the correct mean" do
+      it "returns an openskill rating with the correct sigma" do
         game = FactoryBot.create(:game)
         rating = FactoryBot.build :rating, trueskill_deviation: Rater::TrueSkillRater::DefaultDeviation
-        game.rater.to_trueskill(rating).deviation.should == Rater::TrueSkillRater::DefaultDeviation
+        game.rater.to_openskill(rating).sigma.should == Rater::TrueSkillRater::DefaultDeviation
       end
     end
   end

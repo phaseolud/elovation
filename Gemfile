@@ -41,8 +41,8 @@ gem 'bootsnap', require: false
 
 # https://github.com/iain/elo
 gem 'elo'
-# https://github.com/saulabs/trueskill
-gem 'trueskill', github: 'saulabs/trueskill', require: 'saulabs/trueskill'
+# https://github.com/erdostom/openskill-ruby
+gem 'openskill'
 
 # https://chartkick.com/
 gem 'chartkick'

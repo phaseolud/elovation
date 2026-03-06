@@ -82,37 +82,41 @@ module Rater
     end
 
     def update_ratings game, teams
-      ratings_to_ranks = teams.sort_by(&:rank).each_with_object({}){ |team, hash| hash[team.players.map{|player| player.ratings.find_or_create(game)}] = team.rank }
+      model = OpenSkill::Models::PlackettLuce.new(mu: DefaultMean, sigma: DefaultDeviation)
 
-      ratings_to_trueskill = {}
-      trueskills_to_rank = ratings_to_ranks.each_with_object({}) do |(ratings, rank), hash|
-        trueskills = ratings.map do |rating|
-          ratings_to_trueskill[rating] = to_trueskill(rating)
-        end
+      sorted_teams = teams.sort_by(&:rank)
 
-        hash[trueskills] = rank
+      ratings_by_team = sorted_teams.map do |team|
+        team.players.map { |player| player.ratings.find_or_create(game) }
       end
 
-      graph = Saulabs::TrueSkill::FactorGraph.new trueskills_to_rank
-      graph.update_skills
+      openskill_by_team = ratings_by_team.map do |ratings|
+        ratings.map { |rating| to_openskill(rating, model) }
+      end
 
-      ratings_to_trueskill.each do |rating, trueskill|
-        _update_rating_from_trueskill rating, trueskill
+      ranks = sorted_teams.map(&:rank)
+
+      updated = model.calculate_ratings(openskill_by_team, ranks: ranks)
+
+      ratings_by_team.each_with_index do |ratings, team_idx|
+        ratings.each_with_index do |rating, player_idx|
+          _update_rating_from_openskill(rating, updated[team_idx][player_idx])
+        end
       end
     end
 
-    def to_trueskill rating
-      Saulabs::TrueSkill::Rating.new(
-        rating.trueskill_mean,
-        rating.trueskill_deviation
+    def to_openskill rating, model = OpenSkill::Models::PlackettLuce.new(mu: DefaultMean, sigma: DefaultDeviation)
+      model.create_rating(
+        mu: rating.trueskill_mean,
+        sigma: rating.trueskill_deviation
       )
     end
 
-    def _update_rating_from_trueskill rating, trueskill
+    def _update_rating_from_openskill rating, openskill
       Rating.transaction do
-        attributes = { value: (trueskill.mean - (3.0 * trueskill.deviation)) * 100,
-                       trueskill_mean: trueskill.mean,
-                       trueskill_deviation: trueskill.deviation }
+        attributes = { value: ((openskill.mu - (3.0 * openskill.sigma)) * 100).floor,
+                       trueskill_mean: openskill.mu,
+                       trueskill_deviation: openskill.sigma }
         rating.update! attributes
         rating.history_events.create! attributes
       end
