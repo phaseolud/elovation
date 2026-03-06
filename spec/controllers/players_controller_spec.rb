@@ -10,28 +10,28 @@ describe PlayersController, :type => :controller do
   end
 
   describe "create" do
-    it "creates a player and redirects to dashboard" do
+    it "creates a player and redirects to root" do
       post :create, params: {player: {name: "Drew", email: "drew@example.com"}}
 
       player = Player.where(name: "Drew", email: "drew@example.com").first
 
       player.should_not be_nil
-      response.should redirect_to(dashboard_path)
+      response.should redirect_to(root_path)
     end
 
     it "renders new given invalid params" do
-      FactoryBot.create(:player, name: "Drew")
+      FactoryBot.create(:player, name: "Existing")
 
-      post :create, params: {player: {name: "Drew"}}
+      post :create, params: {player: {name: "Existing"}}
 
       response.should render_template(:new)
     end
 
     it "protects against mass assignment" do
       Timecop.freeze(Time.now) do
-        post :create, params: {player: {created_at: 3.days.ago, name: "Drew"}}
+        post :create, params: {player: {created_at: 3.days.ago, name: "Mass Assign"}}
 
-        player = Player.where(name: "Drew").first
+        player = Player.where(name: "Mass Assign").first
         player.created_at.should > 3.days.ago
       end
     end
@@ -43,7 +43,7 @@ describe PlayersController, :type => :controller do
 
       delete :destroy, params: {id: player}
 
-      response.should redirect_to(dashboard_path)
+      response.should redirect_to(root_path)
       Player.find_by_id(player.id).should be_nil
     end
 
@@ -53,7 +53,7 @@ describe PlayersController, :type => :controller do
 
       delete :destroy, params: {id: player}
 
-      response.should redirect_to(dashboard_path)
+      response.should redirect_to(root_path)
       Player.find_by_id(player.id).should == player
     end
   end
@@ -101,7 +101,7 @@ describe PlayersController, :type => :controller do
       it "renders the edit page" do
         player = FactoryBot.create(:player, name: "First name")
 
-        put :update, params: {id: player, player: {name: nil}}
+        put :update, params: {id: player, player: {name: ""}}
 
         response.should render_template(:edit)
       end

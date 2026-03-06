@@ -63,7 +63,7 @@ describe GamesController, :type => :controller do
 
       delete :destroy, params: {id: game}
 
-      response.should redirect_to(dashboard_path)
+      response.should redirect_to(root_path)
       Game.find_by_id(game.id).should be_nil
     end
 
@@ -73,7 +73,7 @@ describe GamesController, :type => :controller do
 
       delete :destroy, params: {id: game}
 
-      response.should redirect_to(dashboard_path)
+      response.should redirect_to(root_path)
       Game.find_by_id(game.id).should == game
     end
   end
@@ -111,7 +111,7 @@ describe GamesController, :type => :controller do
       it "renders the edit page" do
         game = FactoryBot.create(:game, name: "First name")
 
-        put :update, params: {id: game, game: {name: nil}}
+        put :update, params: {id: game, game: {name: ""}}
 
         response.should render_template(:edit)
       end

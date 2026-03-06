@@ -9,7 +9,7 @@ class PlayersController < ApplicationController
     @player = Player.new(player_params)
 
     if @player.save
-      redirect_to players_path
+      redirect_to root_path
     else
       render :new, status: :unprocessable_entity
     end
@@ -19,16 +19,19 @@ class PlayersController < ApplicationController
     if @player.update(player_params)
       redirect_to player_path(@player)
     else
-      redirect_to player_path(@player), status: :unprocessable_entity
+      render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
-    @player.destroy
-  
-    respond_to do |f|
-      f.turbo_stream { render turbo_stream: turbo_stream.remove(@player) }
-      f.html { redirect_to players_path }
+    if @player.results.empty?
+      @player.destroy
+      respond_to do |f|
+        f.turbo_stream { render turbo_stream: turbo_stream.remove(@player) }
+        f.html { redirect_to root_path }
+      end
+    else
+      redirect_to root_path, alert: "Cannot delete player with results"
     end
   end
 
