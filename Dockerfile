@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version and Gemfile
-ARG RUBY_VERSION=3.2.5
+ARG RUBY_VERSION=3.3.6
 FROM ruby:$RUBY_VERSION-slim as base
 
 LABEL fly_launch_runtime="rails"
@@ -14,9 +14,9 @@ ENV RAILS_ENV="production" \
     BUNDLE_WITHOUT="development:test" \
     BUNDLE_DEPLOYMENT="1"
 
-# Update gems and bundler
+# Update gems and bundler (pin to 2.x; bundler 4.x has CGI incompatibility with Ruby 3.3)
 RUN gem update --system --no-document && \
-    gem install -N bundler
+    gem install -N bundler:2.7.2
 
 
 # Throw-away build stage to reduce size of final image

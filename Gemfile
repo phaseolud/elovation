@@ -1,10 +1,10 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.2.5'
+ruby '3.3.6'
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem 'rails', '~> 7.0.7', '>= 7.0.7.2'
+gem 'rails', '~> 7.2'
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem 'sprockets-rails'
@@ -13,7 +13,7 @@ gem 'sprockets-rails'
 gem 'pg', '~> 1.1'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '~> 5.0'
+gem 'puma', '~> 6.0'
 
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem 'importmap-rails'
@@ -34,7 +34,7 @@ gem 'jbuilder'
 # gem "kredis"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]
+gem 'tzinfo-data', platforms: %i[windows jruby]
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
@@ -49,10 +49,10 @@ gem 'chartkick'
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
-  gem 'debug', platforms: %i[mri mingw x64_mingw]
+  gem 'debug', platforms: %i[mri windows]
 
-  # https://rspec.info/documentation/6.0/rspec-rails/
-  gem 'rspec-rails', '~> 6.0.0'
+  # https://rspec.info/documentation/
+  gem 'rspec-rails'
 
   # https://github.com/thoughtbot/factory_bot
   gem 'factory_bot_rails'
@@ -81,8 +81,8 @@ end
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem 'capybara'
+  # selenium-webdriver 4.11+ manages drivers natively; webdrivers gem is no longer needed
   gem 'selenium-webdriver'
-  gem 'webdrivers'
 
   # https://github.com/simplecov-ruby/simplecov
   gem 'simplecov'
@@ -90,6 +90,6 @@ group :test do
   gem 'simplecov_json_formatter'
 end
 
-gem 'sentry-ruby', '~> 5.11'
+gem 'sentry-ruby', '~> 5.22'
 
-gem 'sentry-rails', '~> 5.11'
+gem 'sentry-rails', '~> 5.22'
