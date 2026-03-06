@@ -39,7 +39,7 @@ RSpec.describe Player, type: :model do
         player = Player.new
         player.email = "invalid-email-address"
         player.should_not be_valid
-        player.errors[:email].should == ["is invalid"]
+        player.errors[:email].should == ["expected an @ character"]
         player.email = "valid@example.com"
         player.valid?
         player.errors[:email].should == []

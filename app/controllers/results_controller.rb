@@ -8,7 +8,7 @@ class ResultsController < ApplicationController
       redirect_to game_path(@game)
     else
       @result = response.result
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 

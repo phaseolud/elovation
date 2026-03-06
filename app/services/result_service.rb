@@ -1,3 +1,5 @@
+require 'ostruct'
+
 class ResultService
   def self.create(game, params)
     result = game.results.build

@@ -32,3 +32,4 @@
 
 fly.toml
 coverage
+/vendor/bundle/
